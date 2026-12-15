@@ -1,3 +1,31 @@
+In this section, the discrete ordinates equations are derived, along with additional steps taken for improved numerical of storage of the scattering source and angular flux.
+Rather than solve for and store explicit angular fluxes and source values, we instead store these quantities in a truncated spherical harmonic expansion.
+The set of \textit{real} spherical harmonics are used rather than the standard complex-valued to save additional storage.
+These are defined as~\cite{limpanuparbAssociatedLegendrePolynomials2014,SphericalHarmonics2026}:
+\begin{equation}
+  \label{eq:real-spherical-harmonics}
+  Y_l^m \left(\ohat\right)=
+  \begin{cases}
+    \sqrt{\frac{2l+1}{2\pi}\frac{(l-m)!}{(l+m)!}}P_l^m\left(\cos\varphi\right)\sin\left(|m|\theta\right), & m<0 \\
+    \sqrt{\frac{2l+1}{4\pi}},                                                                             & m=0 \\
+    \sqrt{\frac{2l+1}{2\pi}\frac{(l-m)!}{(l+m)!}}P_l^m\left(\cos\varphi\right)\cos\left(m\theta\right),   & m>0
+  \end{cases}
+\end{equation}
+where $P_l^m$ are the \textit{associated Legendre polynomials}, defined as~\cite{bellNuclearReactorTheory1970}:
+\begin{equation}
+  \label{eq:associated-legendre}
+  P_l^m(x)=(-1)^m \left(1-x^2\right)^{m/2}\odv[m]{P_l(x)}{x},\quad x\in [-1,1]
+\end{equation}
+and $P_l(x)$ is the standard Legendre polynomial.
+Note that \cref{eq:associated-legendre} contains the Condon-Shortley phase in its definition.
+Additionally, the definition provided in \cref{eq:real-spherical-harmonics} defines an \emph{orthonormal} set.
+That is,
+\begin{equation}
+  \label{eq:orthonormal-sh-property}
+  \int_{4\pi}Y_{lm}\left(\ohat\right)Y_{l'm'}\left(\ohat\right)\odif{\ohat}=\delta_{ll'}\delta_{mm'}.
+\end{equation}
+
+The steady-state scattering source is:
 \begin{equation}
   \label{eq:analytical-scatter-source}
   q_{\text{scatter}}=\int_{0}^{\infty}\int_{4\pi}\Sigma_s\left(\rvec,\ohat'\cdot\ohat,E'\rightarrow E\right)\psi\left(\rvec,\ohat',E'\right)\odif{\ohat'}\odif{E'}
