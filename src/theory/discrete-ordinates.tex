@@ -111,50 +111,69 @@ The algorithm for source iterations is then:
 \begin{algorithm}
   \caption{Source iterations with spherical harmonic moment updates}
   \label{alg:source-iterations}
+  \SetKwFunction{CSS}{ConstructScatterSource}
+  \SetKwFunction{CFS}{ConstructFissionSource}
+  \SetKwFunction{UM}{UpdateScatterAndFluxMoments}
+  \SetKwFunction{ISC}{InvertStreamingAndCollisionOperator}
+
   Initialize spherical quadrature set, $w_n,\ohat_n$ for $n\in \{1,2,\ldots,N\}$\;
   Precompute spherical harmonics moments at directions in quadrature set\;
   \Comment{Initialize scatter source and angular flux spherical harmonic moments.}
-  $\vec{q}^e_{lm,\text{new}} = 0 \quad \forall \quad g\in \{1,2,\ldots,G\},l\in \{1,2,\ldots,L\},m\in \{-l,-l+1,\ldots,l-1,l\}$\;
-  $\vec{\psi}^e_{lm,\text{new}} = 0 \quad \forall \quad g\in \{1,2,\ldots,G\},l\in \{1,2,\ldots,L_{\psi}\},m\in \{-l,-l+1,\ldots,l-1,l\}$\;
+  $\vec{q}^g_{lm,\new},\vec{q}^g_{lm,\old} = 0 \quad \forall \quad g\in \{1,2,\ldots,G\},l\in \{1,2,\ldots,L\},m\in \{-l,-l+1,\ldots,l-1,l\}$\;
+  $\vec{\psi}^g_{lm,\new},\vec{\psi}^g_{lm,\old} = 0 \quad \forall \quad g\in \{1,2,\ldots,G\},l\in \{1,2,\ldots,L_{\psi}\},m\in \{-l,-l+1,\ldots,l-1,l\}$\;
 
-  $\vec{q}^e_{lm,\text{old}} = 0 \quad \forall \quad g\in \{1,2,\ldots,G\},l\in \{1,2,\ldots,L\},m\in \{-l,-l+1,\ldots,l-1,l\}$\;
-  $\vec{\psi}^e_{lm,\text{old}} = 0 \quad \forall \quad g\in \{1,2,\ldots,G\},l\in \{1,2,\ldots,L_{\psi}\},m\in \{-l,-l+1,\ldots,l-1,l\}$\;
-
-  \While{$\frac{|\keff^{\text{new}}-\keff^{\text{old}}|}{\keff^{\text{new}}}<$tol}{
-    \While{$\frac{||q_{\text{scatter}}^{\text{new}}-q_{\text{scatter}}^{\text{old}}||}{||q_{\text{scatter}}^{\text{new}}||}<$tol}{
-      $\vec{q}^e_{lm,\text{old}} \gets \vec{q}^e_{lm,\text{new}}$, $\vec{\psi}^e_{lm,\text{old}} \gets \vec{\psi}^e_{lm,\text{new}}$\;
+  \While{$\keff$ is not converged}{
+    \While{scattering and fission sources are not converged}{
+      $\vec{q}^g_{lm,\old} \gets \vec{q}^g_{lm,\new}$, $\vec{\psi}^g_{lm,\old} \gets \vec{\psi}^g_{lm,\new}$\;
       \ForEach{$g\in G$}{
         \ForAll{$n\in N$}{
-          \Comment{Construct scatter source from moments.}
-          $\vec{q}_{\text{scatter}}^g\left(\rvec,\ohat_n\right)=0$\;
-          \ForEach{$l\in \{1,2,\ldots,L\}$}
-          {\ForEach{$m\in \{-l,-l+1,\ldots,l-1,l\}$}{
-              $q^g_{\text{scatter}}\left(\rvec,\ohat_n\right)\mathrel{{+}{=}} q^e_{lm,\text{old}}\left(\rvec\right)Y_{lm}\left(\ohat_n\right)$\;
-            }
-          }
+          $\vec{q}_{\text{scatter}}^g\left(\rvec,\ohat_n\right)\gets$\CSS{g,n}\;
 
-          \Comment{Construct fission source from data and scalar flux.}
-          \Comment{Note: $\phi \left(\rvec\right):=\int_{4\pi}\psi\ro \odif{\ohat}=\psi_{00}\left(\rvec\right)$}
-          $\vec{q}_{\text{fission}}^g\left(\rvec,\ohat_n\right)=0$\;
-          \ForEach{$g'\in \{1,2,\ldots,G\}$}{
-            $\vec{q}_{\text{fission}}^g\left(\rvec,\ohat_n\right)\mathrel{{+}{=}}\frac{\chi^g}{4\pi \keff}\nu^{g'}\left(\rvec\right)\Sigma_f^{g'}\left(\rvec\right)\psi_{00,\text{old}}^{g'}\left(\rvec\right)$
-          }
-          $\vec{q}^g \left(\rvec,\ohat_n\right) \gets \vec{q}_{\text{scatter}}^g\left(\rvec,\ohat_n\right)+\vec{q}_{\text{fission}}^e\left(\rvec,\ohat_n\right)+q^e_{\text{external}}\left(\rvec,\ohat_n\right)$\;
-          Solve $\ohat_n\cdot\nabla\psi^g_n\left(\rvec,\ohat_n\right)+\Sigma_t^g\psi_n\left(\rvec,\ohat_n\right)=q_n^g\left(\rvec,\ohat_n\right)$ for $\psi^g_n\left(\rvec,\ohat_n\right)$\;
+          $\vec{q}_{\text{fission}}^g\left(\rvec,\ohat_n\right)\gets$ \CFS{g} \;
 
-          \Comment{Update scatter source and flux moments}
-          $\vec{\psi}^e_{lm,\text{new}} = 0$, $\vec{q}^e_{lm,\text{new}} = 0$\;
-          \ForEach{$l\in \{1,2,\ldots,L\}$}
-          {\ForEach{$m\in \{-l,-l+1,\ldots,l-1,l\}$}{
-              $\psi_{lm,\text{new}}^g\mathrel{{+}{=}} w_n\psi\left(\rvec,\ohat_n\right)Y_{lm}\left(\ohat_n\right)$\;
-              \ForEach{$g' \in \{1,2,\ldots,G\}$}{
-                $q^{g'}_{lm,\text{new}}\mathrel{{+}{=}}w_n\Sigma_{s,l}^{g\rightarrow g'}\psi^{g}\left(\rvec,\ohat_n\right)Y_{lm}\left(\ohat_n\right)$\;
-              }
-            }
-          }
+          $\vec{q}^g \left(\rvec,\ohat_n\right) \gets \vec{q}_{\text{scatter}}^g\left(\rvec,\ohat_n\right)+\vec{q}_{\text{fission}}^g\left(\rvec,\ohat_n\right)+q^g_{\text{external}}\left(\rvec,\ohat_n\right)$\;
+          $\psi^g\left(\rvec,\ohat_n\right) \gets$ \ISC{$\vec{q}^g \left(\rvec,\ohat_n\right)$,g,n}\;
+
+          $\vec{\psi}^g_{lm,\new}$, $\vec{q}^g_{lm,\new} \gets$ \UM{$\psi^g\left(\rvec,\ohat_n\right)$,g,n}\;
         }
       }
     }
-    Update $\keff$\;
+    $\keff \gets \keff \frac{\int_V F_{\new}\odif{V}}{\int_V F_{\old}\odif{V}}$\;
+  }
+\end{algorithm}
+
+\begin{algorithm}
+  \caption{Construct scatter source from moments.}
+  \label{alg:build-scatter-source}
+  \SetKwFunction{CSS}{ConstructScatterSource}
+  \ForEach{$l\in \{1,2,\ldots,L\}$}
+  {\ForEach{$m\in \{-l,-l+1,\ldots,l-1,l\}$}{
+      $q^g_{\text{scatter}}\left(\rvec,\ohat_n\right)\mathrel{{+}{=}} q^g_{lm,\old}\left(\rvec\right)Y_{lm}\left(\ohat_n\right)$\;
+    }
+  }
+\end{algorithm}
+
+\begin{algorithm}
+  \caption{Construct isotropic fission source}
+  \label{alg:fission-source}
+  \Comment{Note: $\phi \left(\rvec\right):=\int_{4\pi}\psi\ro \odif{\ohat}=\psi_{00}\left(\rvec\right)$}
+
+  \ForEach{$g'\in \{1,2,\ldots,G\}$}{
+    $\vec{q}_{\text{fission}}^g\left(\rvec,\ohat_n\right)\mathrel{{+}{=}}\frac{\chi^g}{4\pi \keff}\nu^{g'}\left(\rvec\right)\Sigma_f^{g'}\left(\rvec\right)\psi_{00,\old}^{g'}\left(\rvec\right)$
+  }
+\end{algorithm}
+
+\begin{algorithm}
+  \caption{Update scatter and flux moments}
+  \label{alg:update-moments}
+  $\vec{\psi}^g_{lm,\new} = 0$, $\vec{q}^g_{lm,\new} = 0$\;
+  \ForEach{$l\in \{1,2,\ldots,L\}$}
+  {
+    \ForEach{$m\in \{-l,-l+1,\ldots,l-1,l\}$}{
+      $\psi_{lm,\new}^g\mathrel{{+}{=}} w_n\psi\left(\rvec,\ohat_n\right)Y_{lm}\left(\ohat_n\right)$\;
+      \ForEach{$g' \in \{1,2,\ldots,G\}$}{
+        $q^{g'}_{lm,\new}\mathrel{{+}{=}}w_n\Sigma_{s,l}^{g\rightarrow g'}\psi^{g}\left(\rvec,\ohat_n\right)Y_{lm}\left(\ohat_n\right)$\;
+      }
+    }
   }
 \end{algorithm}
