@@ -65,18 +65,18 @@ giving:
 where, defining index mappings $q = i + j(P+1)+k(P+1)^2$, $\hat{q} = \hat{\imath} + \hat{\jmath}(P+1)+\hat{k}(P+1)^2$ and assuming a coordinate transformation to the global domain from the reference domain $\rvec (\mu,\eta,\xi)$ for $(\mu,\eta,\xi) \in [-1,1]^3$:
 \begin{subequations}
   \begin{equation}
-    \left(\hat{M}\right)_{\hat{q}q}:= \int_{-1}^{1}\ell_i (\mu)\ell_{\hat{\imath}}(\mu)\odif{\mu}\int_{-1}^{1}\ell_j (\eta)\ell_{\hat{\jmath}}(\eta)\odif{\eta}\int_{-1}^{1}\ell_k (\xi)\ell_{\hat{k}}(\xi)\odif{\xi}\left|\pdv{\rvec}{\mu,\eta,\xi}\right|
+    \left(\hat{M}\right)_{\hat{q}q}:= \int_{-1}^{1}\ell_i (\mu)\ell_{\hat{\imath}}(\mu)\odif{\mu}\int_{-1}^{1}\ell_j (\eta)\ell_{\hat{\jmath}}(\eta)\odif{\eta}\int_{-1}^{1}\ell_k (\xi)\ell_{\hat{k}}(\xi)\odif{\xi}\,|J|
   \end{equation}
   \begin{equation}
-    \left(\hat{A}_x\right)_{\hat{q}q}:= \int_{-1}^{1}\ell_i (\mu)\odv{\ell_{\hat{\imath}}(\mu)}{\mu}\odif{\mu}\int_{-1}^{1}\ell_j (\eta)\ell_{\hat{\jmath}}(\eta)\odif{\eta}\int_{-1}^{1}\ell_k (\xi)\ell_{\hat{k}}(\xi)\odif{\xi}\pdv{\mu}{x}\left|\pdv{\rvec}{\mu,\eta,\xi}\right|
+    \left(\hat{A}_x\right)_{\hat{q}q}:= \int_{-1}^{1}\ell_i (\mu)\odv{\ell_{\hat{\imath}}(\mu)}{\mu}\odif{\mu}\int_{-1}^{1}\ell_j (\eta)\ell_{\hat{\jmath}}(\eta)\odif{\eta}\int_{-1}^{1}\ell_k (\xi)\ell_{\hat{k}}(\xi)\odif{\xi}\,\pdv{\mu}{x}|J|
   \end{equation}
   \begin{equation}
-    \left(\hat{A}_y\right)_{\hat{q}q}:= \int_{-1}^{1}\ell_i (\mu)\ell_{\hat{\imath}}(\mu)\odif{\mu}\int_{-1}^{1}\ell_j (\eta)\odv{\ell_{\hat{\jmath}}(\eta)}{\eta}\odif{\eta}\int_{-1}^{1}\ell_k (\xi)\ell_{\hat{k}}(\xi)\odif{\xi}\pdv{\eta}{y}\left|\pdv{\rvec}{\mu,\eta,\xi}\right|
+    \left(\hat{A}_y\right)_{\hat{q}q}:= \int_{-1}^{1}\ell_i (\mu)\ell_{\hat{\imath}}(\mu)\odif{\mu}\int_{-1}^{1}\ell_j (\eta)\odv{\ell_{\hat{\jmath}}(\eta)}{\eta}\odif{\eta}\int_{-1}^{1}\ell_k (\xi)\ell_{\hat{k}}(\xi)\odif{\xi}\,\pdv{\eta}{y}|J|
   \end{equation}
   \begin{equation}
-    \left(\hat{A}_z\right)_{\hat{q}q}:= \int_{-1}^{1}\ell_i (\mu)\ell_{\hat{\imath}}(\mu)\odif{\mu}\int_{-1}^{1}\ell_j (\eta)\ell_{\hat{\jmath}}(\eta)\odif{\eta}\int_{-1}^{1}\ell_k (\xi)\odv{\ell_{\hat{k}}(\xi)}{\xi}\odif{\xi}\pdv{\xi}{z}\left|\pdv{\rvec}{\mu,\eta,\xi}\right|.
+    \left(\hat{A}_z\right)_{\hat{q}q}:= \int_{-1}^{1}\ell_i (\mu)\ell_{\hat{\imath}}(\mu)\odif{\mu}\int_{-1}^{1}\ell_j (\eta)\ell_{\hat{\jmath}}(\eta)\odif{\eta}\int_{-1}^{1}\ell_k (\xi)\odv{\ell_{\hat{k}}(\xi)}{\xi}\odif{\xi}\,\pdv{\xi}{z}|J|.
   \end{equation}
 \end{subequations}
-$\hat{A}$ is the local advection matrix, and $\hat{M}$ is the local mass matrix.
+$\hat{A}$ is the local advection matrix, $\hat{M}$ is the local mass matrix, and $|J|$ is the determinant of the Jacobian of $\rvec(\mu,\eta,\xi)$.
 The vector $\vec{b}$ is the surface term of \cref{eq:weak-form}, $(\vec{b})_{\hat{q}}:=\oint \ell_{\hat{\imath}}\ell_{\hat{\jmath}}\ell_{\hat{k}}\,\psi\,\ohat\cdot\hat{n}\odif{S}$, whose treatment depends on how neighboring elements are coupled.
 The separable form above holds for axis-aligned elements; for general deformed hexahedra, the full chain rule applies and the Jacobian remains inside the integrals.
