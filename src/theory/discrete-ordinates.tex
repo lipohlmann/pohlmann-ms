@@ -106,3 +106,46 @@ Letting $p,q\rightarrow l,m$ and approximating \cref{eq:angular-flux-moments} wi
   \label{eq:numerical-source-moments}
   q_{lm}^g\left(\rvec\right)=\sum_{g'=1}^{G}\sum_{n=1}^{N}\Sigma_{s,l}^{g'\rightarrow g}w_nY_{lm}\left(\ohat_n\right)\psi_n^{g'}\left(\rvec\right)
 \end{equation}
+
+The algorithm for source iterations is then:
+\begin{algorithm}
+  \caption{Source iterations with spherical harmonic moment updates}
+  \label{alg:source-iterations}
+  Initialize spherical quadrature set, $w_n,\ohat_n$ for $n\in \{1,2,\ldots,N\}$\;
+  Precompute spherical harmonics moments at directions in quadrature set\;
+  \Comment{Initialize scatter source and angular flux spherical harmonic moments.}
+  $\vec{q}^e_{lm} = 0 \quad \forall \quad g\in \{1,2,\ldots,G\},l\in \{1,2,\ldots,L\},m\in \{-l,-l+1,\ldots,l-1,l\}$\;
+  $\vec{\psi}^e_{lm} = 0 \quad \forall \quad g\in \{1,2,\ldots,G\},l\in \{1,2,\ldots,L_{\psi}\},m\in \{-l,-l+1,\ldots,l-1,l\}$\;
+  \ForEach{$g\in G$}{
+    \ForAll{$n\in N$}{
+      \Comment{Construct scatter source from moments.}
+      $\vec{q}_{\text{scatter}}^g\left(\rvec,\ohat_n\right)=0$\;
+      \ForEach{$l\in \{1,2,\ldots,L\}$}
+      {\ForEach{$m\in \{-l,-l+1,\ldots,l-1,l\}$}{
+          $q^g_{\text{scatter}}\left(\rvec,\ohat_n\right)\mathrel{{+}{=}} q^e_{lm}\left(\rvec\right)Y_{lm}\left(\ohat_n\right)$\;
+        }
+      }
+
+      \Comment{Construct fission source from data and scalar flux.}
+      \Comment{Note: $\phi \left(\rvec\right):=\int_{4\pi}\psi\ro \odif{\ohat}=\psi_{00}\left(\rvec\right)$}
+      $\vec{q}_{\text{fission}}^g\left(\rvec,\ohat_n\right)=0$\;
+      \ForEach{$g'\in \{1,2,\ldots,G\}$}{
+        $\vec{q}_{\text{fission}}^g\left(\rvec,\ohat_n\right)\mathrel{{+}{=}}\frac{\chi^g}{4\pi \keff}\nu^{g'}\left(\rvec\right)\Sigma_f^{g'}\left(\rvec\right)\psi_{00}^{g'}\left(\rvec\right)$ \Comment*{Assume fission is isotropic.}
+      }
+      $\vec{q}^g \left(\rvec,\ohat_n\right) \gets \vec{q}_{\text{scatter}}^g\left(\rvec,\ohat_n\right)+\vec{q}_{\text{fission}}^e\left(\rvec,\ohat_n\right)+q^e_{\text{external}}\left(\rvec,\ohat_n\right)$\;
+      Solve $\ohat_n\cdot\nabla\psi^g_n\left(\rvec,\ohat_n\right)+\Sigma_t^g\psi_n\left(\rvec,\ohat_n\right)=q_n^g\left(\rvec,\ohat_n\right)$ for $\psi^g_n\left(\rvec,\ohat_n\right)$\;
+
+      \Comment{Update scatter source and flux moments}
+      \ForEach{$l\in \{1,2,\ldots,L\}$}
+      {\ForEach{$m\in \{-l,-l+1,\ldots,l-1,l\}$}{
+          $\psi_{lm}^g\mathrel{{+}{=}} w_n\psi\left(\rvec,\ohat_n\right)Y_{lm}\left(\ohat_n\right)$\;
+          \ForEach{$g' \in \{1,2,\ldots,G\}$}{
+            $q^{g'}_{lm}\mathrel{{+}{=}}w_n\Sigma_{s,l}^{g\rightarrow g'}\psi^{g}\left(\rvec,\ohat_n\right)Y_{lm}\left(\ohat_n\right)$\;
+          }
+
+        }
+
+      }
+    }
+  }
+\end{algorithm}
