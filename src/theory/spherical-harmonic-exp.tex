@@ -116,7 +116,7 @@ Storing only the moments reduces our storage requirements from $G\times N\times 
 It is generally assumed that $N \gg (L+1)^2$, where $L=\max(L_q,L_\phi)$, and this is especially true when attempting to remove ray effects in low-scattering media, as these artifacts tend to persist with even very large spherical quadrature sets~\cite{lathropRayEffectsDiscrete1968a,lathropRemediesRayEffects1971}.
 
 The algorithm for source iterations, with spatial dependence implied, is then given in \cref{alg:source-iterations}.
-For source-driven problems, $\keff$ is fixed at 1 and the system must be subcritical for the iterations to converge.
+For source-driven problems, $\keff$ is fixed at 1.0, and the system must be subcritical for the iterations to converge.
 For $k$-eigenvalue problems, there is no independent source.
 \begin{algorithm}
   \caption{Source iterations with spherical harmonic moment updates.}
