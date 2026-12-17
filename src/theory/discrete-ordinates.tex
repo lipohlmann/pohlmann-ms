@@ -115,19 +115,21 @@ The algorithm for source iterations is then:
   \SetKwFunction{CFS}{ConstructFissionSource}
   \SetKwFunction{UM}{UpdateScatterAndFluxMoments}
   \SetKwFunction{ISC}{InvertStreamingAndCollisionOperator}
+  \SetKwFunction{CSQS}{CreateSphericalQuadratureSet}
+  \SetKwFunction{CSH}{ComputeSphericalHarmonics}
 
-  Initialize spherical quadrature set, $w_n,\ohat_n$ for $n\in \{1,2,\ldots,N\}$\;
-  Precompute spherical harmonics moments at directions in quadrature set\;
-  \Comment{Initialize scatter source and angular flux spherical harmonic moments.}
-  $\vec{q}^g_{lm,\new},\vec{q}^g_{lm,\old} = 0 \quad \forall \quad g\in \{1,2,\ldots,G\},l\in \{1,2,\ldots,L\},m\in \{-l,-l+1,\ldots,l-1,l\}$\;
-  $\vec{\psi}^g_{lm,\new},\vec{\psi}^g_{lm,\old} = 0 \quad \forall \quad g\in \{1,2,\ldots,G\},l\in \{1,2,\ldots,L_{\psi}\},m\in \{-l,-l+1,\ldots,l-1,l\}$\;
+  $w_n,\ohat_n \gets$ \CSQS{$N$}, $w_n,\ohat_n\in \mathbb{R}^{N}$\;
+  $\mathbf{Y}\gets$ \CSH{N,L}, $\mathbf{Y}\in\mathbb{R}^{(L+1)^2\times N}$\;
+  $\mathcal{q}^g_\new,\mathcal{q}^g_\old = 0, \quad \mathcal{q}\in \mathbb{R}^{G(L+1)^2}$\Comment*{Scatter source moments vectors}
+  $\mathcal{f}^g_{\new},\mathcal{f}^g_{\old} = 0, \quad \mathcal{f} \in \mathbb{R}^{G(L+1)^2}$\Comment*{Flux moments vectors}
 
   \While{$\keff$ is not converged}{
     \While{scattering and fission sources are not converged}{
       $\vec{q}^g_{lm,\old} \gets \vec{q}^g_{lm,\new}$, $\vec{\psi}^g_{lm,\old} \gets \vec{\psi}^g_{lm,\new}$\;
+      $\mathcal{q}^g_\new = 0$, $\mathcal{f}^g_{\new}=0$\;
       \ForEach{$g\in G$}{
         \ForAll{$n\in N$}{
-          $\vec{q}_{\text{scatter}}^g\left(\rvec,\ohat_n\right)\gets$\CSS{g,n}\;
+          $\vec{q}_{\text{scatter}}^g\left(\rvec,\ohat_n\right)\gets$\CSS{$\mathbf{Y}[:,n]$,g,n}\;
 
           $\vec{q}_{\text{fission}}^g\left(\rvec,\ohat_n\right)\gets$ \CFS{g} \;
 
@@ -142,31 +144,29 @@ The algorithm for source iterations is then:
   }
 \end{algorithm}
 
-\begin{algorithm}
-  \caption{Construct scatter source from moments.}
+\begin{function}
+  \caption{ConstructScatterSource($\vec{Y}$,group \#,ordinate \#)}
   \label{alg:build-scatter-source}
-  \SetKwFunction{CSS}{ConstructScatterSource}
   \ForEach{$l\in \{1,2,\ldots,L\}$}
   {\ForEach{$m\in \{-l,-l+1,\ldots,l-1,l\}$}{
-      $q^g_{\text{scatter}}\left(\rvec,\ohat_n\right)\mathrel{{+}{=}} q^g_{lm,\old}\left(\rvec\right)Y_{lm}\left(\ohat_n\right)$\;
+      $q^g_{\text{scatter}}\left(\rvec,\ohat_n\right)\mathrel{{+}{=}} \mathcal{q}^g_{lm,\old}\left(\rvec\right)Y_{lm}\left(\ohat_n\right)$\;
     }
   }
-\end{algorithm}
+\end{function}
 
-\begin{algorithm}
-  \caption{Construct isotropic fission source}
+\begin{function}
+  \caption{ConstructFissionSource(group)}
   \label{alg:fission-source}
   \Comment{Note: $\phi \left(\rvec\right):=\int_{4\pi}\psi\ro \odif{\ohat}=\psi_{00}\left(\rvec\right)$}
 
   \ForEach{$g'\in \{1,2,\ldots,G\}$}{
     $\vec{q}_{\text{fission}}^g\left(\rvec,\ohat_n\right)\mathrel{{+}{=}}\frac{\chi^g}{4\pi \keff}\nu^{g'}\left(\rvec\right)\Sigma_f^{g'}\left(\rvec\right)\psi_{00,\old}^{g'}\left(\rvec\right)$
   }
-\end{algorithm}
+\end{function}
 
-\begin{algorithm}
-  \caption{Update scatter and flux moments}
+\begin{function}
+  \caption{UpdateScatterAndFluxMoments(new flux, group, ordinate)}
   \label{alg:update-moments}
-  $\vec{\psi}^g_{lm,\new} = 0$, $\vec{q}^g_{lm,\new} = 0$\;
   \ForEach{$l\in \{1,2,\ldots,L\}$}
   {
     \ForEach{$m\in \{-l,-l+1,\ldots,l-1,l\}$}{
@@ -176,4 +176,5 @@ The algorithm for source iterations is then:
       }
     }
   }
-\end{algorithm}
+\end{function}
+
