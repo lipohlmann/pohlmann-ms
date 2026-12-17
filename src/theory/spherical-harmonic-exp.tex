@@ -27,30 +27,27 @@ That is,
 The steady-state scattering source is:
 \begin{equation}
   \label{eq:analytical-scatter-source}
-  q_{\text{scatter}}=\int_{0}^{\infty}\int_{4\pi}\Sigma_s\left(\rvec,\ohat'\cdot\ohat,E'\rightarrow E\right)\psi\left(\rvec,\ohat',E'\right)\odif{\ohat'}\odif{E'}
+  q_{\text{scatter}}=\int_{0}^{\infty}\int_{4\pi}\Sigma_s\left(\rvec,\ohat'\cdot\ohat,E'\rightarrow E\right)\psi\left(\rvec,\ohat',E'\right)\odif{\ohat'}\odif{E'},
 \end{equation}
-The within-group source is:
+while the within-group source is:
 \begin{equation}
   \label{eq:within-group-scatter-source}
-  q^g_{\text{scatter}}=\sum_{g'=1}^{G}\int_{4\pi}\Sigma_s^{g'\rightarrow g}\left(\rvec,\ohat'\cdot\ohat\right)\psi^{g'}\left(\rvec,\ohat'\right)\odif{\ohat'}
+  q^g_{\text{scatter}}=\sum_{g'=1}^{G}\int_{4\pi}\Sigma_s^{g'\rightarrow g}\left(\rvec,\ohat'\cdot\ohat\right)\psi^{g'}\left(\rvec,\ohat'\right)\odif{\ohat'}.
 \end{equation}
-
 The Legendre expansion for the differential scattering cross section is~\cite{larsenAdvancesDiscreteOrdinatesMethodology2010}:
 \begin{equation}
   \label{eq:scatter-legendre-exp}
   \Sigma_{s}\left(\rvec,\ohat'\cdot\ohat,E'\rightarrow E\right)=\sum_{m=0}^\infty \frac{2m+1}{4\pi}P_m\left(\ohat'\cdot\ohat\right)\Sigma_{s,m}\left(\rvec,E'\rightarrow E\right).
 \end{equation}
-
 A subscript $n$ denotes evaluation at ordinate $\ohat_n$, e.g., $\psi_n^g\left(\rvec\right):=\psi^g\left(\rvec,\ohat_n\right)$.
 The scattering source in group $g$ along direction $n$ is given by:
 \begin{equation}
-  q_{n,\text{scatter}}^g \left(\rvec\right)=\sum_{g'=1}^{G}\sum_{m=0}^{\infty}\sum_{n'=1}^{N}w_{n'}\frac{2m+1}{4\pi}P_m\left(\ohat_{n'}\cdot\ohat_n\right)\Sigma_{s,m}^{g'\rightarrow g}\left(\rvec\right)\psi_{n'}^{g'}\left(\rvec\right)
+  q_{n,\text{scatter}}^g \left(\rvec\right)=\sum_{g'=1}^{G}\sum_{m=0}^{\infty}\sum_{n'=1}^{N}w_{n'}\frac{2m+1}{4\pi}P_m\left(\ohat_{n'}\cdot\ohat_n\right)\Sigma_{s,m}^{g'\rightarrow g}\left(\rvec\right)\psi_{n'}^{g'}\left(\rvec\right).
 \end{equation}
-
 The Addition Theorem of spherical harmonics relates Legendre polynomials to spherical harmonics~\cite{bellNuclearReactorTheory1970}:
 \begin{equation}
   \label{eq:addition-thm}
-  P_l\left(\ohat '\cdot \ohat\right)=\frac{4\pi}{2l+1}\sum_{m=-l}^{l}Y_{lm} \left(\ohat '\right)Y_{lm}\left(\ohat\right)
+  P_l\left(\ohat '\cdot \ohat\right)=\frac{4\pi}{2l+1}\sum_{m=-l}^{l}Y_{lm} \left(\ohat '\right)Y_{lm}\left(\ohat\right).
 \end{equation}
 Substituting \cref{eq:addition-thm} into \cref{eq:scatter-legendre-exp} gives:
 \begin{equation}
@@ -60,7 +57,7 @@ Substituting \cref{eq:addition-thm} into \cref{eq:scatter-legendre-exp} gives:
                                & =  \sum_{m=0}^{\infty}\Sigma_{s,m}^{g'\rightarrow g}\sum_{m'=-m}^{m}Y_{mm'} \left(\ohat '\right)Y_{mm'}\left(\ohat\right).
   \end{aligned}
 \end{equation}
-We can then expand the angular flux in \cref{eq:within-group-scatter-source} in real spherical harmonics:
+We can then expand the angular flux in \cref{eq:within-group-scatter-source} in real spherical harmonics using \cref{eq:real-spherical-harmonics}:
 \begin{subequations}
   \begin{equation}
     \label{eq:angular-flux-sh}
@@ -72,17 +69,21 @@ We can then expand the angular flux in \cref{eq:within-group-scatter-source} in 
   \end{equation}
 \end{subequations}
 Because $Y_{00}=1/\sqrt{4\pi}$ for this set, the scalar flux is $\phi^{g}\left(\rvec\right)=\sqrt{4\pi}\,\phi^{g}_{00}\left(\rvec\right)$.
+In practice, \cref{eq:angular-flux-moments} is evaluated with an $N$-point quadrature set on the unit sphere:
+\begin{equation}
+  \label{eq:numerical-flux-moments}
+  \phi_{lm}^{g}\left(\rvec\right)\approx \sum_{n=1}^N w_n \psi_n^{g}\left(\rvec\right)Y_{lm}\left(\ohat_n\right).
+\end{equation}
 We now substitute \cref{eq:angular-flux-sh} and \cref{eq:scatter-xs-final} into \cref{eq:within-group-scatter-source}:
 \begin{equation}
   \label{eq:scatter-source-expanded}
   \begin{aligned}
-    q^g_{\text{scatter}} & =\sum_{g'=1}^{G}\int_{4\pi}\sum_{m=0}^{\infty}\Sigma_{s,m}^{g'\rightarrow g}\sum_{m'=-m}^{m}Y_{mm'} \left(\ohat '\right)Y_{mm'}\left(\ohat\right) \sum_{l=0}^{\infty}\sum_{l'=-l}^{l}\phi^{g'}_{ll'}\left(\rvec\right) Y_{ll'}(\ohat') \odif{\ohat'}                                              \\
-                         & =\sum_{g'=1}^{G}\int_{4\pi}\sum_{m=0}^{\infty}\sum_{m'=-m}^{m} \sum_{l=0}^{\infty}\sum_{l'=-l}^{l} \Sigma_{s,m}^{g'\rightarrow g}Y_{mm'} \left(\ohat '\right)Y_{mm'}\left(\ohat\right) \phi^{g'}_{ll'}\left(\rvec\right) Y_{ll'}(\ohat') \odif{\ohat'}                                            \\
-                         & =\sum_{g'=1}^{G}\sum_{m=0}^{\infty}\sum_{m'=-m}^{m} \sum_{l=0}^{\infty}\sum_{l'=-l}^{l} \Sigma_{s,m}^{g'\rightarrow g} \phi^{g'}_{ll'}\left(\rvec\right)Y_{mm'}\left(\ohat\right) \underbrace{\int_{4\pi} Y_{mm'} \left(\ohat '\right)  Y_{ll'}(\ohat') \odif{\ohat'}}_{\delta_{ml}\delta_{m'l'}} \\
+    q^g_{\text{scatter}} & =\sum_{g'=1}^{G}\int_{4\pi}\sum_{l=0}^{\infty}\Sigma_{s,l}^{g'\rightarrow g}\sum_{m=-l}^{l}Y_{lm} \left(\ohat '\right)Y_{lm}\left(\ohat\right) \sum_{l'=0}^{\infty}\sum_{m'=-l'}^{l'}\phi^{g'}_{l'm'}\left(\rvec\right) Y_{l'm'}(\ohat') \odif{\ohat'}                                              \\
+                         & =\sum_{g'=1}^{G}\int_{4\pi}\sum_{l=0}^{\infty}\sum_{m=-l}^{l} \sum_{l'=0}^{\infty}\sum_{m'=-l'}^{l'} \Sigma_{s,l}^{g'\rightarrow g}Y_{lm} \left(\ohat '\right)Y_{lm}\left(\ohat\right) \phi^{g'}_{l'm'}\left(\rvec\right) Y_{l'm'}(\ohat') \odif{\ohat'}                                            \\
+                         & =\sum_{g'=1}^{G}\sum_{l=0}^{\infty}\sum_{m=-l}^{l} \sum_{l'=0}^{\infty}\sum_{m'=-l'}^{l'} \Sigma_{s,m}^{g'\rightarrow g} \phi^{g'}_{l'm'}\left(\rvec\right)Y_{lm}\left(\ohat\right) \underbrace{\int_{4\pi} Y_{lm} \left(\ohat '\right)  Y_{l'm'}(\ohat') \odif{\ohat'}}_{\delta_{ll'}\delta_{mm'}} \\
                          & =\sum_{g'=1}^{G}\sum_{l=0}^{\infty}\sum_{m=-l}^{l}\Sigma_{s,l}^{g'\rightarrow g} \phi^{g'}_{lm}\left(\rvec\right)Y_{lm}\left(\ohat\right).
   \end{aligned}
 \end{equation}
-Note that in the last step, we have re-labeled the summation indices to align with the conventional $l$ and $m$.
 
 The spherical harmonics expansion of the scattering source follows similarly to \cref{eq:angular-flux-sh}:
 \begin{subequations}
@@ -103,28 +104,37 @@ Substituting \cref{eq:scatter-source-expanded} into \cref{eq:scatter-source-mome
                                & =\sum_{g'=1}^G\Sigma_{s,l}^{g'\rightarrow g}\phi_{lm}^{g'}\left(\rvec\right)
   \end{aligned}
 \end{equation}
-Approximating \cref{eq:angular-flux-moments} with an $N$-point quadrature set on the unit sphere:
+Approximating \cref{eq:angular-flux-moments} with an $N$-point quadrature set on the unit sphere gives:
 \begin{equation}
   \label{eq:numerical-source-moments}
-  q_{lm}^g\left(\rvec\right)=\sum_{g'=1}^{G}\sum_{n=1}^{N}\Sigma_{s,l}^{g'\rightarrow g}w_nY_{lm}\left(\ohat_n\right)\psi_n^{g'}\left(\rvec\right)
+  q_{lm}^g\left(\rvec\right)\approx\sum_{g'=1}^{G}\sum_{n=1}^{N}\Sigma_{s,l}^{g'\rightarrow g}w_nY_{lm}\left(\ohat_n\right)\psi_n^{g'}\left(\rvec\right).
 \end{equation}
+\Cref{eq:numerical-source-moments} and \cref{eq:numerical-flux-moments} allow us to solve for the angular flux in a particular group along a particular direction, then immediately add it's contribution to the scatter source and flux moments, and throw out the value.
+This reduces our storage requirements from $G\times N\times M$ to $G\times (L+1)^2 \times M$, where $M$ is the number of nodes on the spatial mesh.
+It is generally assumed that $N \gg L$, and this is especially true when attempting to remove ray effects in low-scattering media, as these artifacts tend to persist with even very large spherical quadrature sets~\cite{lathropRayEffectsDiscrete1968a,lathropRemediesRayEffects1971}.
 
-The algorithm for source iterations, with spatial dependence implied, is then given in \cref{alg:source-iterations}:
+The algorithm for source iterations, with spatial dependence implied, is then given in \cref{alg:source-iterations}.
 \begin{algorithm}
-  \caption{Source iterations with spherical harmonic moment updates}
+  \caption{Source iterations with spherical harmonic moment updates.}
   \label{alg:source-iterations}
   \SetKwFunction{CSS}{ConstructScatterSource}
   \SetKwFunction{CFS}{ConstructFissionSource}
-  \SetKwFunction{UM}{UpdateScatterAndFluxMoments}
+  \SetKwFunction{USM}{UpdateScatterMoments}
+  \SetKwFunction{UFM}{UpdateFluxMoments}
   \SetKwFunction{ISC}{InvertStreamingAndCollisionOperator}
   \SetKwFunction{CSQS}{CreateSphericalQuadratureSet}
   \SetKwFunction{CSH}{ComputeSphericalHarmonics}
 
+  \KwData{$L_q\geq 0$, $0\leq L_{\phi}\leq L$, $N>0$ , $G>0$}
+
   $\{w_n,\ohat_n\}_{n=1}^{N} \gets$ \CSQS{$N$}, $w_n\in \mathbb{R}$, $\ohat_n\in \mathbb{R}^{3}$\;
-  $\mathbf{Y}\gets$ \CSH{$\{\ohat_n\}_{n=1}^{N}$, $L$}, $\mathbf{Y}\in\mathbb{R}^{(L+1)^2\times N}$\;
-  $\vec{q}_{\new},\vec{q}_{\old} \gets 0, \quad \vec{q}\in \mathbb{R}^{G(L+1)^2}$\Comment*{Scatter source moments vectors}
-  $\vec{\phi}_{\new},\vec{\phi}_{\old} \gets 0, \quad \vec{\phi} \in \mathbb{R}^{G(L+1)^2}$\Comment*{Flux moments vectors}
-  $\keff \gets 1$\;
+  $\mathbf{Y}\gets$ \CSH{$\{\ohat_n\}_{n=1}^{N}$, $L$}, $\mathbf{Y}\in\mathbb{R}^{(L_q+1)^2\times N}$\;
+  $\vec{q}_{\new},\vec{q}_{\old} \gets 0, \quad \vec{q}\in \mathbb{R}^{G(L_q+1)^2}$\Comment*{Scatter source moments vectors}
+  $\vec{\phi}_{\new},\vec{\phi}_{\old} \gets 0, \quad \vec{\phi} \in \mathbb{R}^{G(L_\phi+1)^2}$\Comment*{Flux moments vectors}
+  $\keff \gets 1.0$\;
+  \If{k-eigenvalue}{
+    $\vec{\phi}^g_{00}\gets 1.0$\;
+  }
 
   \While{$\keff$ is not converged}{
     $\phi^g_{00,\text{outer}} \gets \phi^g_{00,\new}$\Comment*{Flux used in the fission source}
@@ -133,14 +143,19 @@ The algorithm for source iterations, with spatial dependence implied, is then gi
       $\vec{q}_{\new} \gets 0$, $\vec{\phi}_{\new} \gets 0$\;
       \ForEach{$g\in \{1,2,\ldots,G\}$}{
         \ForAll{$n\in \{1,2,\ldots,N\}$}{
-          $q_{n,\text{scatter}}^g\gets$ \CSS{$\mathbf{Y}[:,n]$, $g$, $n$}\;
+          $q_n^g \gets$ \CSS{$\mathbf{Y}[:,n]$, $g$, $n$}\;
+          \eIf{k-eigenvalue}{
+            $q_n^g \mathrel{{+}{=}} $ \CFS{$g$}\;
+          }
+          {
+            $q_n^g \mathrel{{+}{=}}q_{n,\text{ind}}^g$\;
+          }
 
-          $q_{\text{fission}}^g\gets$ \CFS{$g$}\;
-
-          $q_n^g \gets q_{n,\text{scatter}}^g+q_{\text{fission}}^g+q_{n,\text{ind}}^g$\;
+          % $q_n^g \gets q_{n,\text{scatter}}^g+q_{\text{fission}}^g+q_{n,\text{ind}}^g$\;
           $\psi_n^g \gets$ \ISC{$q_n^g$, $g$, $n$}\;
 
-          $\vec{\phi}_{\new}$, $\vec{q}_{\new} \gets$ \UM{$\psi_n^g$, $\mathbf{Y}[:,n]$, $g$, $n$}\;
+          $\vec{q}_{\new}\gets$ \USM{$\psi_n^g$, $\mathbf{Y}[:,n]$, $g$, $n$}\;
+          $\vec{\phi}_{\new} \gets$ \UFM{$\psi_n^g$, $\mathbf{Y}[:,n]$, $g$, $n$}\;
         }
       }
     }
@@ -156,7 +171,7 @@ The algorithm for source iterations, with spatial dependence implied, is then gi
   \KwData{scatter source moments $\vec{q}_{\old}$}
   \KwOut{scattering source $q_{n,\text{scatter}}^g$}
   $q_{n,\text{scatter}}^g \gets 0$\;
-  \ForEach{$l\in \{0,1,\ldots,L\}$}
+  \ForEach{$l\in \{0,1,\ldots,L_q\}$}
   {\ForEach{$m\in \{-l,-l+1,\ldots,l-1,l\}$}{
       $q_{n,\text{scatter}}^g\mathrel{{+}{=}} q^g_{lm,\old}Y_{lm}\left(\ohat_n\right)$\;
     }
@@ -173,22 +188,34 @@ The algorithm for source iterations, with spatial dependence implied, is then gi
 
   $q_{\text{fission}}^g \gets 0$\;
   \ForEach{$g'\in \{1,2,\ldots,G\}$}{
-    $q_{\text{fission}}^g\mathrel{{+}{=}}\frac{\chi^g}{4\pi \keff}\nu^{g'}\Sigma_f^{g'}\sqrt{4\pi}\,\phi_{00,\text{outer}}^{g'}$\;
+    $q_{\text{fission}}^g\mathrel{{+}{=}}\frac{\chi^g}{\sqrt{4\pi} \keff}\nu^{g'}\Sigma_f^{g'}\,\phi_{00,\text{outer}}^{g'}$\;
   }
 \end{function}
 
 \begin{function}
-  \caption{UpdateScatterAndFluxMoments($\psi_n^g$, {$\mathbf{Y}[:,n]$}, $g$, $n$)}
+  \caption{UpdateScatterMoments($\psi_n^g$, {$\mathbf{Y}[:,n]$}, $g$, $n$)}
   \label{alg:update-moments}
   \KwIn{angular flux $\psi_n^g$; harmonics $Y_{lm}\left(\ohat_n\right)$ for all $l,m$; group $g$; ordinate $n$}
-  \KwOut{$\vec{\phi}_{\new}$ and $\vec{q}_{\new}$, with the contribution of ordinate $n$ in group $g$ added}
-  \ForEach{$l\in \{0,1,\ldots,L\}$}
-  {
+  \KwOut{$\vec{q}_{\new}$, with the contribution of ordinate $n$ in group $g$ added}
+  \ForEach{$l\in \{0,1,\ldots,L_q\}$} {
     \ForEach{$m\in \{-l,-l+1,\ldots,l-1,l\}$}{
-      $\phi_{lm,\new}^g\mathrel{{+}{=}} w_n\psi_n^g Y_{lm}\left(\ohat_n\right)$\;
       \ForEach{$g' \in \{1,2,\ldots,G\}$}{
         $q^{g'}_{lm,\new}\mathrel{{+}{=}}w_n\Sigma_{s,l}^{g\rightarrow g'}\psi_n^g Y_{lm}\left(\ohat_n\right)$\;
       }
+    }
+  }
+\end{function}
+
+\begin{function}
+  \caption{UpdateFluxMoments($\psi_n^g$, {$\mathbf{Y}[:,n]$}, $g$, $n$)}
+  \label{alg:update-moments}
+  \KwIn{angular flux $\psi_n^g$; harmonics $Y_{lm}\left(\ohat_n\right)$ for all $l,m$; group $g$; ordinate $n$}
+  \KwOut{$\vec{\phi}_{\new}$, with the contribution of ordinate $n$ in group $g$ added}
+  \ForEach{$l\in \{0,1,\ldots,L_\phi\}$}
+  {
+    \ForEach{$m\in \{-l,-l+1,\ldots,l-1,l\}$}{
+      $\phi_{lm,\new}^g\mathrel{{+}{=}} w_n\psi_n^g Y_{lm}\left(\ohat_n\right)$\;
+
     }
   }
 \end{function}
