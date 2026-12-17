@@ -107,7 +107,7 @@ Substituting \cref{eq:scatter-source-expanded} into \cref{eq:scatter-source-mome
 Substituting \cref{eq:numerical-flux-moments} gives:
 \begin{equation}
   \label{eq:numerical-source-moments}
-  q_{lm}^g\left(\rvec\right)\approx\sum_{g'=1}^{G}\sum_{n=1}^{N}\Sigma_{s,l}^{g'\rightarrow g}w_nY_{lm}\left(\ohat_n\right)\psi_n^{g'}\left(\rvec\right).
+  q_{lm}^g\left(\rvec\right)\approx\sum_{g'=1}^{G}\Sigma_{s,l}^{g'\rightarrow g}\sum_{n=1}^{N}w_n Y_{lm}\left(\ohat_n\right)\psi_n^{g'}\left(\rvec\right).
 \end{equation}
 \Cref{eq:numerical-source-moments} and \cref{eq:numerical-flux-moments} allow us to solve for the angular flux in a particular group along a particular direction, then immediately add its contribution to the scatter source and flux moments, and throw out the value.
 The expansions of the scattering source and angular flux are truncated at degrees $L_q$ and $L_\phi$, respectively.
