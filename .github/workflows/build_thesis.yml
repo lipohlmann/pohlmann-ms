@@ -33,7 +33,7 @@ jobs:
       - name: Assemble Pages site
         run: |
           mkdir -p site
-          cp thesis.pdf site/thesis.pdf
+          cp thesis.pdf site/pohlmann-thesis.pdf
           cat > site/index.html <<'EOF'
           <!DOCTYPE html>
           <html lang="en">
