@@ -1,1 +1,123 @@
-\textit{Insert variational derivation using the weighted-residual Lagrange discrete ordinates formulation.}
+The standard \Sn equations can be derived from multiple approaches.
+In this work, the steady-state, within-group \Sn equations are formulated via a weighted-residual technique.
+The general phase-space version of the \Sn equations can be derived in a similar manner.
+Beginning with the steady-state, within-group \gls{bte}:
+\begin{equation}
+  \label{eq:ss-me-bte}
+  \ohat\cdot\nabla\psi^g\phasero+\Sigma_t^g\phaser\psi^g\phasero=q^g\phasero.
+\end{equation}
+Or, by expanding the streaming term:
+\begin{equation}
+  \label{eq:exp-ss-me-bte}
+  \ohat_x\pdv{\psi^g}{x}+\ohat_y\pdv{\psi^g}{y}+\ohat_z\pdv{\psi^g}{z}+\Sigma_t^g\phaser\psi^g\phasero=q^g\phasero.
+\end{equation}
+We then perform two steps.
+First, we approximate the angular flux with a spectral expansion in angle, where the basis functions are chosen to be Lagrange polynomials.
+The direction vector, $\ohat$, can be uniquely defined by an azimuthal and polar angle.
+For the set of $J+1$ azimuthal angles $\theta_j\in [\theta_0,\theta_1,\ldots,\theta_{J}]$ and the set of $I+1$ polar angles $\varphi_i\in [\varphi_0,\varphi_1,\ldots,\varphi_I]$, the Lagrange interpolants are built with a tensor product:
+\begin{equation}
+  \psi^g\phasero\approx^g\sum_{i=0}^I\sum_{j=0}^J \psi^g_{ij}\left(\rvec\right)\ell_i(\varphi) \ell_j(\theta).
+\end{equation}
+For clearer notation, we define a function $\mathcal{L}$ and a mapping to a flattened index $n=i(J+1)+j$:
+\begin{equation}
+  \mathcal{L}_n\left(\ohat\right) \equiv \ell_{\lfloor n/(J+1)\rfloor}(\varphi)\ell_{n \bmod (J+1)}(\theta)
+\end{equation}
+This lets us rewrite the spectral expansion as:
+\begin{equation}
+  \label{eq:spectral-exp-angle}
+  \psi^g\phasero\approx\sum_{n=0}^N\psirn\mathcal{L}_n\left(\ohat\right)
+\end{equation}
+for $N+1 = (I+1)\times (J+1)$ unique direction vectors.
+The nodes of the Lagrange interpolants are chosen to correspond to the abscissae of a quadrature set on the unit sphere.
+Second, we multiply \cref{eq:ss-me-bte} by a test function, $\gamma\left(\ohat\right)$, and integrate over the unit sphere.
+This becomes:
+\begin{multline}
+  \sum_{n=0}^N\pdv{\psing}{x} \int_{4\pi}\ohat_x \mathcal{L}_n\left(\ohat\right)\gamma\left(\ohat\right) \odif{\ohat} +
+  \sum_{n=0}^N\pdv{\psing}{y} \int_{4\pi}\ohat_y\mathcal{L}_n\left(\ohat\right)\gamma\left(\ohat\right)\odif{\ohat} + \\
+  +\sum_{n=0}^N\pdv{\psing}{z} \int_{4\pi}\ohat_z\mathcal{L}_n\left(\ohat\right)\gamma\left(\ohat\right)\odif{\ohat} +
+  \sum_{n=0}^N \Sigma_t^g \int_{4\pi}\psirn \mathcal{L}_n\left(\ohat\right)\gamma\left(\ohat\right)\odif{\ohat} = \\
+  =\int_{4\pi}q^g\phasero\gamma\left(\ohat\right)\odif{\ohat}.
+\end{multline}
+Finally, we choose $\gamma\left(\ohat\right) \in [\mathcal{L}_0,\mathcal{L}_1,\ldots,\mathcal{L}_N]$, forming a Galerkin projection:
+\begin{multline}
+  \label{eq:wrldo-galerkin}
+  \sum_{n=0}^N\pdv{\psing}{x} \int_{4\pi}\ohat_x \mathcal{L}_n\left(\ohat\right)\mathcal{L}_m\left(\ohat\right) \odif{\ohat} +
+  \sum_{n=0}^N\pdv{\psing}{y} \int_{4\pi}\ohat_y\mathcal{L}_n\left(\ohat\right)\mathcal{L}_m\left(\ohat\right) \odif{\ohat} + \\
+  +\sum_{n=0}^N\pdv{\psing}{z} \int_{4\pi}\ohat_z\mathcal{L}_n\left(\ohat\right)\mathcal{L}_m\left(\ohat\right) \odif{\ohat} +
+  \sum_{n=0}^N \Sigma_t^g \int_{4\pi}\psirn \mathcal{L}_n\left(\ohat\right)\mathcal{L}_m\left(\ohat\right)\odif{\ohat} = \\
+  =\int_{4\pi}q^g\phasero\mathcal{L}_m\left(\ohat\right) \odif{\ohat}.
+\end{multline}
+For clarity, we define the functional:
+\begin{equation}
+  \label{eq:sphere-functional}
+  G_{mn}\left[f\left(\ohat\right)\right]=\int_{4\pi}f\left(\ohat\right)\mathcal{L}_n\left(\ohat\right)\mathcal{L}_m\left(\ohat\right) \odif{\ohat}
+\end{equation}
+and substitute this into \cref{eq:wrldo-galerkin}, giving:
+\begin{multline}
+  \sum_{n=0}^N \left[G_{mn}\left[\ohat_x\right]\pdv{\psing}{x}+G_{mn}\left[\ohat_y\right]\pdv{\psing}{y}+ G_{mn}\left[\ohat_z\right]\pdv{\psing}{z} + G_{mn}\left[1\right]\Sigma_t^g\psirn\right]=\\=\int_{4\pi}q^g\phasero\mathcal{L}_m\left(\ohat\right) \odif{\ohat}.
+\end{multline}
+We can now address the evaluation of the functional.
+Approximating \cref{eq:sphere-functional} with the same quadrature set as what defines the Lagrange interpolant nodes gives:
+\begin{equation}
+  \begin{split}
+    \int_{4\pi}f\left(\ohat\right)\mathcal{L}_n\left(\ohat\right)\mathcal{L}_m\left(\ohat\right) \odif{\ohat} & \approx \sum_{k=0}^N \rho_k f\left(\ohat_k\right) \underbrace{\mathcal{L}_n\left(\ohat_k\right)}_{\delta_{nk}} \underbrace{\mathcal{L}_m\left(\ohat_k\right)}_{\delta_{mk}} \\
+                                                                                                              & =\rho_m f(\ohat_m)\delta_{mn}
+  \end{split}
+\end{equation}
+where in the last line we have use the interpolation property of the Lagrange polynomials to filter out most terms in the sum.
+This in turn creates a diagonal system of equations $\underline{L}\vec{\psi}=\vec{q}$, where:
+\begin{equation}
+  \label{eq:diagonal-system}
+  \begin{aligned}
+     & \underline{L}_{mn} & = & \begin{cases}
+                                       \rho_m\left[\left(\ohat_x\right)_m\pdv{}{x}+\left(\ohat_y\right)_m\pdv{}{y}+\left(\ohat_z\right)_m\pdv{}{z}+\Sigma_t^g\right], & m=n     \\
+                                       0,                                                                                                                           & m\neq n
+                                     \end{cases} \\
+     & \vec{q}_m               & = & \int_{4\pi}q^g\phasero\mathcal{L}_m\left(\ohat\right) \odif{\ohat}.
+  \end{aligned}
+\end{equation}
+Letting $m\leftarrow n$ let's us write the $n$\textsuperscript{th} equation of \cref{eq:diagonal-system} as:
+\begin{equation}
+  \label{eq:sn-like}
+  \left(\ohat_x\right)_n\pdv{\psing}{x}+\left(\ohat_y\right)_n\pdv{\psing}{y}+\left(\ohat_z\right)_n\pdv{\psing}{z}+\Sigma_t^g\psing =  \mathcal{Q}^g_n
+\end{equation}
+where:
+\begin{equation}
+  \label{eq:lagrange-source}
+  \mathcal{Q}^g_n\equiv\frac{1}{\rho_n}\int_{4\pi}q^g\phasero\mathcal{L}_n\left(\ohat\right)\odif{\ohat}.
+\end{equation}
+In principle, \cref{eq:lagrange-source} can be evaluated with \emph{any} quadrature set on the unit sphere, allowing for a higher or lower-degree set to be implemented.
+If, however, the quadrature set is chosen to be the \emph{same} as used for the streaming and collision operators, then we arrive at the standard \Sn equations as described in classic texts such as \cite{bellNuclearReactorTheory1970,lewisComputationalMethodsNeutron1993,hebertAppliedReactorPhysics2020}:
+\begin{equation}
+  \label{eq:classic-sn}
+  \left(\ohat_x\right)_n\pdv{\psing}{x}+\left(\ohat_y\right)_n\pdv{\psing}{y}+\left(\ohat_z\right)_n\pdv{\psing}{z}+\Sigma_t^g\psing = q_n^g\left(\rvec\right)
+\end{equation}
+where $q_n^g \left(\rvec\right):=q^g\left(\rvec,\ohat_n\right)$ is the source within energy group $g$ along direction $\ohat_n$ at position $\rvec$.
+
+The source term, $q^g\phasero$, represents all sources present, which can include:
+\begin{enumerate}
+  \item scattering
+  \item fission
+  \item multiplication not via fission ($(n,2n)$, $(n,3n)$)
+  \item delayed neutron precursor decay
+  \item independent volumetric source.
+\end{enumerate}
+In an \Sn formulation, the integral \cref{eq:scattering-source} is approximated via a quadrature set -- the same set used in the weighted-residual formulation above.
+This set of discrete angles determines the angles for which \cref{eq:classic-sn} is solved for.
+
+For this work, we focus on three sources: scattering, fission, and an independent source:
+\begin{equation}
+  q^g\phasero^g = q_{\text{scatter}}^g+q_{\text{fission}}^g+q_{\text{ind}}^g
+\end{equation}
+where:
+\begin{subequations}
+  \begin{equation}
+  \label{eq:scattering-source}
+  q_{\text{scatter}}^g:=\sum_{g'}^{G}\int_{4\pi}\Sigma_s^{g'\rightarrow g}\left(\rvec,\ohat'\cdot \ohat\right)\psi^{g'}\left(\rvec,\ohat'\right)\odif{\ohat'}.
+\end{equation}
+\begin{equation}
+  \label{eq:fission-source}
+  q^g_{\text{fission}}:=\frac{\chi^g}{4\pi \keff}\sum_{g'}^{G}\nu^{g'}\Sigma_f^{g'}\int_{4\pi}\psi^{g'}\left(\rvec,\ohat\right)\odif{\ohat}.
+\end{equation}
+\end{subequations}
+Note that in \cref{eq:fission-source}, fission is assumed to be an isotropic process.
